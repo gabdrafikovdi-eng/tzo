@@ -28,6 +28,17 @@ if test_database_url is None:
         data_base_conf.POSTGRES_DB + "-test"
     )
 
+# A typo in TEST_DATABASE_URL must never turn the test suite into a destructive
+# operation against the developer's database.  Do this check at collection
+# time, before an engine or a connection is created.  The URLs themselves are
+# deliberately not included in the error message because they may contain a
+# password.
+if test_database_url == data_base_conf.DATABASE_URL:
+    raise RuntimeError(
+        "TEST_DATABASE_URL must point to a dedicated test database, not the "
+        "configured application database"
+    )
+
 test_engine = create_async_engine(test_database_url, poolclass=NullPool)
 test_session_factory = async_sessionmaker(
     bind=test_engine, autoflush=False, expire_on_commit=False

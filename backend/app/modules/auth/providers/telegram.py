@@ -1,4 +1,5 @@
 from init_data_py import validate_by_hash
+from init_data_py.errors import InvalidInitDataError
 
 from backend.app.modules.auth.dto.user_identity import (
     AuthProvider,
@@ -17,6 +18,12 @@ class TelegramProvider:
             bot_token=self._bot_token,
             expires_in=self._max_auth_age,
         )
+        # Signature validation alone does not guarantee a Mini App user was
+        # supplied.  Keep malformed, but correctly signed, payloads on the
+        # same public error path as other invalid Telegram credentials.
+        if result.user is None or result.user.id is None:
+            raise InvalidInitDataError("Telegram init data does not contain a user id")
+
         return UserIdentityDTO(
             provider=AuthProvider.TELEGRAM,
             external_id=str(result.user.id),

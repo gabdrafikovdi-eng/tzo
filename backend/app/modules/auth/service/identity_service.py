@@ -134,6 +134,11 @@ class IdentityService:
             provider_user_id=identity.external_id,
         )
         if new_auth_identity is not None:
+            # The repository may return the winning row for an upsert-style
+            # implementation.  Never expose an identity owned by another
+            # user in that case.
+            if new_auth_identity.user_id != user_id:
+                raise IdentityAlreadyLinkedError()
             return AuthIdentityDTO(
                 id=new_auth_identity.id,
                 user_id=new_auth_identity.user_id,

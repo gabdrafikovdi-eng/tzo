@@ -29,7 +29,7 @@ def get_auth_service(
 
 
 def get_refresh_token(refresh_token: str | None = Cookie(default=None)) -> str:
-    if refresh_token is None:
+    if not refresh_token:
         raise UnknownRefreshTokenError(message="Refresh-токен не найден в cookie")
 
     return refresh_token

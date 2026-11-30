@@ -1,4 +1,5 @@
 import asyncio
+import os
 from logging.config import fileConfig
 
 from alembic import context
@@ -31,6 +32,11 @@ if config.config_file_name is not None:
 # target_metadata = mymodel.Base.metadata
 target_metadata = Base.metadata
 
+
+def get_migration_url() -> str:
+    """Allow an explicitly selected database for isolated migration checks."""
+    return os.getenv("ALEMBIC_DATABASE_URL", data_base_conf.DATABASE_URL)
+
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
 # my_important_option = config.get_main_option("my_important_option")
@@ -50,7 +56,7 @@ def run_migrations_offline() -> None:
 
     """
     # url = config.get_main_option("sqlalchemy.url")
-    url = data_base_conf.DATABASE_URL
+    url = get_migration_url()
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -78,7 +84,7 @@ async def run_async_migrations() -> None:
     """
 
     connectable = create_async_engine(
-        data_base_conf.DATABASE_URL,
+        get_migration_url(),
         poolclass=pool.NullPool,
     )
 

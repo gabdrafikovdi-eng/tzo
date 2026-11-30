@@ -83,10 +83,11 @@ class TestAuthServiceAuthenticateTelegram:
     ):
         """The unique identity constraint resolves a first-login race safely."""
         factory = async_sessionmaker(bind=session.bind, expire_on_commit=False)
+        display_name = f"Race {uuid4().hex}"
         identity = UserIdentityDTO(
             provider=AuthProvider.TELEGRAM,
             external_id=f"race-{uuid4().hex}",
-            first_name="Race",
+            first_name=display_name,
         )
 
         async def resolve() -> UUID:
@@ -108,10 +109,16 @@ class TestAuthServiceAuthenticateTelegram:
                     )
                 )
                 assert len(identities.scalars().all()) == 1
+                users = (
+                    await verification_session.scalars(
+                        select(User).where(User.name == display_name)
+                    )
+                ).all()
+                assert len(users) == 1
         finally:
             async with factory() as cleanup_session:
                 await cleanup_session.execute(
-                    delete(User).where(User.id == user_ids[0])
+                    delete(User).where(User.name == display_name)
                 )
                 await cleanup_session.commit()
 
