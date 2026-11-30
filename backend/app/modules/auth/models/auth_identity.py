@@ -2,9 +2,10 @@ from enum import StrEnum
 from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
-from backend.app.core.base import Base, TimestampMixin
 from sqlalchemy import Enum, ForeignKey, String, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from backend.app.core.base import Base, TimestampMixin
 
 if TYPE_CHECKING:
     from backend.app.modules.user.models.user import User
@@ -24,8 +25,7 @@ class AuthIdentity(Base, TimestampMixin):
     )
 
     user_id: Mapped[UUID] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
 
     auth_provider: Mapped[AuthProvider] = mapped_column(

@@ -24,3 +24,9 @@ class UserService:
             raise UserNotFoundError(message="Активный пользователь не найден")
 
         return UserDTO(id=user.id, name=user.name, is_active=user.is_active)
+
+    async def lock_user_for_update(self, user_id: UUID) -> UserDTO:
+        user = await self._user_repo.lock_user_for_update(user_id=user_id)
+        if user is None:
+            raise UserNotFoundError(message="Пользователь не найден")
+        return UserDTO(id=user.id, name=user.name, is_active=user.is_active)

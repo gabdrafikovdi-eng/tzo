@@ -1,8 +1,7 @@
 from uuid import UUID
-from typing import Optional
 
 from sqlalchemy import delete, func, select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -15,7 +14,7 @@ class AuthIdentityRepo:
 
     async def get_auth_identity_by_user_id(
         self, auth_provider: AuthProvider, provider_user_id: str
-    ) -> Optional[AuthIdentity]:
+    ) -> AuthIdentity | None:
         stmt = (
             select(AuthIdentity)
             .where(
@@ -30,25 +29,21 @@ class AuthIdentityRepo:
 
     async def create_auth_identity(
         self, user_id: UUID, auth_provider: AuthProvider, provider_user_id: str
-    ) -> AuthIdentity:
-        new_identity = AuthIdentity(
-            user_id=user_id,
-            auth_provider=auth_provider,
-            provider_user_id=provider_user_id,
-        )
-        try:
-            async with self._session.begin_nested():
-                self._session.add(new_identity)
-                await self._session.flush()
-            return new_identity
-        except IntegrityError:
-            # Откат savepoint уже удаляет неуспешный pending-объект из session.
-            existing = await self.get_auth_identity_by_user_id(
-                auth_provider=auth_provider, provider_user_id=provider_user_id
+    ) -> AuthIdentity | None:
+        stmt = (
+            pg_insert(AuthIdentity)
+            .values(
+                user_id=user_id,
+                auth_provider=auth_provider,
+                provider_user_id=provider_user_id,
             )
-            if existing is not None:
-                return existing
-            raise
+            .on_conflict_do_nothing(
+                index_elements=["auth_provider", "provider_user_id"]
+            )
+            .returning(AuthIdentity)
+        )
+        result = await self._session.execute(stmt)
+        return result.scalar_one_or_none()
 
     async def delete_auth_identity(
         self,

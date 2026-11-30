@@ -8,6 +8,7 @@ from backend.app.modules.auth.dto.user_identity import UserIdentityDTO
 from backend.app.modules.auth.exceptions import (
     IdentityAlreadyLinkedError,
     IdentityDeleteError,
+    IdentityResolutionError,
     LastIdentityError,
 )
 from backend.app.modules.auth.models.auth_identity import AuthProvider
@@ -18,6 +19,7 @@ from backend.app.modules.user.service.user_service import UserService
 
 class IdentityService:
     def __init__(self, session: AsyncSession):
+        self._session = session
         self._auth_repo = AuthIdentityRepo(session=session)
         self._user_service = UserService(session=session)
 
@@ -36,38 +38,41 @@ class IdentityService:
             создаёт внешнюю идентичность,
             возвращает оба объекта.
         """
-        user_identity = await self._auth_repo.get_auth_identity_by_user_id(
+        existing = await self._auth_repo.get_auth_identity_by_user_id(
             auth_provider=identity.provider, provider_user_id=identity.external_id
         )
-        if user_identity:
+        if existing is not None and existing.user is not None:
             return ResolvedIdentityDTO(
                 user=UserDTO(
-                    id=user_identity.user.id,
-                    name=user_identity.user.name,
-                    is_active=user_identity.user.is_active,
+                    id=existing.user.id,
+                    name=existing.user.name,
+                    is_active=existing.user.is_active,
                 ),
                 identity=AuthIdentityDTO(
-                    id=user_identity.id,
-                    user_id=user_identity.user.id,
-                    provider_user_id=user_identity.provider_user_id,
-                    auth_provider=identity.provider,
+                    id=existing.id,
+                    user_id=existing.user_id,
+                    auth_provider=existing.auth_provider,
+                    provider_user_id=existing.provider_user_id,
                 ),
             )
 
-        new_user = await self._user_service.create_user(name=identity.first_name)
-        new_identity = await self._auth_repo.create_auth_identity(
-            user_id=new_user.id,
-            auth_provider=identity.provider,
-            provider_user_id=identity.external_id,
-        )
-
-        if new_identity.user_id != new_user.id:
-            await self._user_service.delete_user(user_id=new_user.id)
-            existing_user = await self._user_service.get_active_user(
-                user_id=new_identity.user_id
+        async with self._session.begin_nested() as sp:
+            new_user = await self._user_service.create_user(name=identity.first_name)
+            new_identity = await self._auth_repo.create_auth_identity(
+                user_id=new_user.id,
+                auth_provider=identity.provider,
+                provider_user_id=identity.external_id,
             )
+            if new_identity is None:
+                await sp.rollback()
+
+        if new_user is not None and new_identity is not None:
             return ResolvedIdentityDTO(
-                user=existing_user,
+                user=UserDTO(
+                    id=new_user.id,
+                    name=new_user.name,
+                    is_active=new_user.is_active,
+                ),
                 identity=AuthIdentityDTO(
                     id=new_identity.id,
                     user_id=new_identity.user_id,
@@ -76,13 +81,25 @@ class IdentityService:
                 ),
             )
 
+        winner = await self._auth_repo.get_auth_identity_by_user_id(
+            auth_provider=identity.provider, provider_user_id=identity.external_id
+        )
+        if winner is None or winner.user is None:
+            raise IdentityResolutionError(
+                message="Не удалось получить данные пользователя после конфликта при входе"
+            )
+
         return ResolvedIdentityDTO(
-            user=new_user,
+            user=UserDTO(
+                id=winner.user.id,
+                name=winner.user.name,
+                is_active=winner.user.is_active,
+            ),
             identity=AuthIdentityDTO(
-                id=new_identity.id,
-                user_id=new_user.id,
-                auth_provider=new_identity.auth_provider,
-                provider_user_id=new_identity.provider_user_id,
+                id=winner.id,
+                user_id=winner.user_id,
+                auth_provider=winner.auth_provider,
+                provider_user_id=winner.provider_user_id,
             ),
         )
 
@@ -95,6 +112,8 @@ class IdentityService:
         Привязывает новую внешнюю идентичность
         к существующему пользователю.
         """
+        await self._user_service.lock_user_for_update(user_id=user_id)
+
         auth_identity = await self._auth_repo.get_auth_identity_by_user_id(
             auth_provider=identity.provider,
             provider_user_id=identity.external_id,
@@ -114,11 +133,30 @@ class IdentityService:
             auth_provider=identity.provider,
             provider_user_id=identity.external_id,
         )
+        if new_auth_identity is not None:
+            return AuthIdentityDTO(
+                id=new_auth_identity.id,
+                user_id=new_auth_identity.user_id,
+                auth_provider=new_auth_identity.auth_provider,
+                provider_user_id=new_auth_identity.provider_user_id,
+            )
+
+        winner = await self._auth_repo.get_auth_identity_by_user_id(
+            auth_provider=identity.provider, provider_user_id=identity.external_id
+        )
+
+        if winner is None:
+            raise IdentityResolutionError(
+                message="Идентичность не найдена после конфликта"
+            )
+        if winner.user_id != user_id:
+            raise IdentityAlreadyLinkedError()
+
         return AuthIdentityDTO(
-            id=new_auth_identity.id,
-            user_id=new_auth_identity.user_id,
-            auth_provider=new_auth_identity.auth_provider,
-            provider_user_id=new_auth_identity.provider_user_id,
+            id=winner.id,
+            user_id=winner.user_id,
+            auth_provider=winner.auth_provider,
+            provider_user_id=winner.provider_user_id,
         )
 
     async def unlink_identity(
@@ -128,6 +166,8 @@ class IdentityService:
         Отвязывает внешнюю идентичность.
         Не позволяет удалить последний способ входа.
         """
+        await self._user_service.lock_user_for_update(user_id=user_id)
+
         count_auth = await self._auth_repo.count_auth_identities(user_id=user_id)
         if count_auth <= 1:
             raise LastIdentityError()

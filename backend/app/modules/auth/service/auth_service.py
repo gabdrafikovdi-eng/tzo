@@ -1,8 +1,8 @@
 from datetime import UTC, datetime
 from uuid import UUID
 
-from sqlalchemy.ext.asyncio import AsyncSession
 from init_data_py.errors import InvalidInitDataError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.config import get_settings
 from backend.app.modules.auth.dto.auth_result import AuthResultDTO
@@ -37,8 +37,6 @@ class AuthService:
         try:
             user_identity = self._telegram.authenticate(init_data=init_data)
         except InvalidInitDataError as exc:
-            # Keep invalid provider data on the established application-error
-            # path; do not expose parsing or signature details to a client.
             raise InvalidAccessTokenError(
                 message="Некорректные данные авторизации Telegram"
             ) from exc
@@ -144,8 +142,6 @@ class AuthService:
 
     async def all_logout(self, user_id: UUID) -> None:
         now = datetime.now(UTC)
-        await self._session_service.revoke_all_sessions(
-            user_id=user_id, revoked_at=now
-        )
+        await self._session_service.revoke_all_sessions(user_id=user_id, revoked_at=now)
         # Logout-all is idempotent: no active sessions is already the desired
         # final state.

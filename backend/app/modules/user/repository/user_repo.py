@@ -36,3 +36,8 @@ class UserRepository:
     async def delete_user(self, user_id: UUID) -> bool:
         result = await self._session.execute(delete(User).where(User.id == user_id))
         return result.rowcount > 0
+
+    async def lock_user_for_update(self, user_id: UUID) -> User | None:
+        stmt = select(User).where(User.id == user_id).with_for_update()
+        result = await self._session.execute(stmt)
+        return result.scalar_one_or_none()

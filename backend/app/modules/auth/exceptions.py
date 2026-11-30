@@ -43,9 +43,7 @@ class RefreshTokenReplayError(AppException):
 
 
 class InvalidRefreshTokenError(AppException):
-    def __init__(
-        self, message: str = "Недействительный refresh-токен"
-    ):
+    def __init__(self, message: str = "Недействительный refresh-токен"):
         super().__init__(
             message=message,
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -54,9 +52,7 @@ class InvalidRefreshTokenError(AppException):
 
 
 class UnknownRefreshTokenError(AppException):
-    def __init__(
-        self, message: str = "Refresh-токен не найден"
-    ):
+    def __init__(self, message: str = "Refresh-токен не найден"):
         super().__init__(
             message=message,
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -74,9 +70,7 @@ class RefreshTokenHistoryError(AppException):
 
 
 class InactiveUserError(AppException):
-    def __init__(
-        self, message: str = "Пользователь заблокирован"
-    ):
+    def __init__(self, message: str = "Пользователь заблокирован"):
         super().__init__(
             message=message,
             status_code=status.HTTP_403_FORBIDDEN,
@@ -85,9 +79,7 @@ class InactiveUserError(AppException):
 
 
 class InvalidAccessTokenError(AppException):
-    def __init__(
-        self, message: str = "Недействительный access-токен"
-    ):
+    def __init__(self, message: str = "Недействительный access-токен"):
         super().__init__(
             message=message,
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -96,9 +88,7 @@ class InvalidAccessTokenError(AppException):
 
 
 class UserNotFoundError(AppException):
-    def __init__(
-        self, message: str = "Пользователь не найден"
-    ):
+    def __init__(self, message: str = "Пользователь не найден"):
         super().__init__(
             message=message,
             status_code=status.HTTP_404_NOT_FOUND,
@@ -107,9 +97,7 @@ class UserNotFoundError(AppException):
 
 
 class LastIdentityError(AppException):
-    def __init__(
-        self, message: str = "Нельзя отвязать последний способ входа"
-    ):
+    def __init__(self, message: str = "Нельзя отвязать последний способ входа"):
         super().__init__(
             message=message,
             status_code=status.HTTP_409_CONFLICT,
@@ -118,9 +106,7 @@ class LastIdentityError(AppException):
 
 
 class IdentityDeleteError(AppException):
-    def __init__(
-        self, message: str = "Не удалось удалить идентичность"
-    ):
+    def __init__(self, message: str = "Не удалось удалить идентичность"):
         super().__init__(
             message=message,
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -136,4 +122,13 @@ class IdentityAlreadyLinkedError(AppException):
             message=message,
             status_code=status.HTTP_409_CONFLICT,
             error_code="IDENTITY_ALREADY_LINKED",
+        )
+
+
+class IdentityResolutionError(AppException):
+    def __init__(self, message: str = "Не удалось разрешить идентичность пользователя"):
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            error_code="IDENTITY_RESOLUTION_ERROR",
         )
