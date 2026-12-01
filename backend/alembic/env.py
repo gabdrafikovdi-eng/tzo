@@ -3,18 +3,20 @@ import os
 from logging.config import fileConfig
 
 from alembic import context
-from backend.app.core.config import data_base_conf
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from backend.app.core.base import Base
+from backend.app.core.config import data_base_conf
 
 # Импортируем все модели, чтобы они зарегистрировались в Base.metadata
 # и Alembic видел их при autogenerate.
 from backend.app.modules.auth.models.auth_identity import AuthIdentity  # noqa: F401
 from backend.app.modules.auth.models.refresh_token import RefreshToken  # noqa: F401
 from backend.app.modules.auth.models.user_session import UserSession  # noqa: F401
+from backend.app.modules.listings.models.listings import Listings  # noqa: F401
+from backend.app.modules.sellers.models.seller import Seller  # noqa: F401
 from backend.app.modules.user.models.user import User  # noqa: F401
 
 # this is the Alembic Config object, which provides
@@ -36,6 +38,7 @@ target_metadata = Base.metadata
 def get_migration_url() -> str:
     """Allow an explicitly selected database for isolated migration checks."""
     return os.getenv("ALEMBIC_DATABASE_URL", data_base_conf.DATABASE_URL)
+
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:

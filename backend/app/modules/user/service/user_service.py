@@ -15,9 +15,6 @@ class UserService:
         user = await self._user_repo.create_user(name=name)
         return UserDTO(id=user.id, name=user.name, is_active=user.is_active)
 
-    async def delete_user(self, user_id: UUID) -> bool:
-        return await self._user_repo.delete_user(user_id=user_id)
-
     async def get_active_user(self, user_id: UUID) -> UserDTO:
         user = await self._user_repo.get_user(user_id=user_id, is_active=True)
         if user is None:
@@ -30,3 +27,16 @@ class UserService:
         if user is None:
             raise UserNotFoundError(message="Пользователь не найден")
         return UserDTO(id=user.id, name=user.name, is_active=user.is_active)
+
+    async def update_user(self, user_id: UUID, name: str) -> UserDTO:
+        user = await self._user_repo.update_user(user_id=user_id, name=name)
+        if user:
+            return UserDTO(id=user.id, name=user.name, is_active=user.is_active)
+
+        raise UserNotFoundError(message="Ошибка при обновлении пользователя")
+
+    async def delete(self, user_id: UUID) -> None:
+        result = await self._user_repo.delete(user_id=user_id)
+
+        if not result:
+            raise UserNotFoundError(message="Не удалось удалить пользователя")

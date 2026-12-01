@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -33,11 +33,23 @@ class UserRepository:
         result = await self._session.execute(stmt)
         return result.scalar_one_or_none()
 
-    async def delete_user(self, user_id: UUID) -> bool:
-        result = await self._session.execute(delete(User).where(User.id == user_id))
-        return result.rowcount > 0
-
     async def lock_user_for_update(self, user_id: UUID) -> User | None:
         stmt = select(User).where(User.id == user_id).with_for_update()
         result = await self._session.execute(stmt)
         return result.scalar_one_or_none()
+
+    async def update_user(self, user_id: UUID, name: str) -> User | None:
+        stmt = (
+            update(User)
+            .where(User.id == user_id)
+            .values(name=name)
+            .returning(User)
+            .execution_options(synchronize_session="fetch")
+        )
+        result = await self._session.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def delete(self, user_id: UUID) -> bool:
+        stmt = delete(User).where(User.id == user_id).returning(User.id)
+        result = await self._session.execute(stmt)
+        return result.scalar_one_or_none() is not None
