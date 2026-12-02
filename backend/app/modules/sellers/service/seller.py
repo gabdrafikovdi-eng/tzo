@@ -42,7 +42,9 @@ class SellerService:
             return SellerResponse.model_validate(seller)
         raise SellerUpdatedError
 
-    async def get_active_seller(self, user_id: UUID, seller_status: SellerStatus):
+    async def get_active_seller(
+        self, user_id: UUID, seller_status: SellerStatus | None = SellerStatus.ACTIVE
+    ):
         seller = self._seller_repo.get_active_seller(
             user_id=user_id, seller_status=seller_status
         )

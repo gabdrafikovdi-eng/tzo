@@ -4,10 +4,13 @@ from backend.app.modules.listings.exceptions import (
     EmptyUpdateDataError,
     ListingNotFoundError,
 )
-from backend.app.modules.listings.models.listings import Listing
+from backend.app.modules.listings.models.listings import Listing, ListingStatus
 from backend.app.modules.listings.repository.listing_repo import ListingRepo
 from backend.app.modules.listings.schemas.request import ListingCreate, ListingUpdate
-from backend.app.modules.listings.schemas.response import ListingResponse
+from backend.app.modules.listings.schemas.response import (
+    ListingListResponse,
+    ListingResponse,
+)
 from backend.app.modules.sellers.models.seller import SellerStatus
 from backend.app.modules.sellers.service.seller import SellerService
 
@@ -45,3 +48,19 @@ class ListingService:
             raise ListingNotFoundError()
 
         return ListingResponse.model_validate(updated_listing)
+
+    async def get_listings_by_seller(
+        self, user_id: UUID, limit: int, offset: int, status: ListingStatus | None
+    ) -> ListingListResponse:
+        seller = await self._seller_service.get_seller(user_id=user_id)
+
+        listings, total = await self._listing_repo.get_listings_by_seller(
+            seller_id=seller.id, limit=limit, offset=offset, status=status
+        )
+
+        return ListingListResponse(
+            items=[ListingResponse.model_validate(x) for x in listings],
+            total=total,
+            limit=limit,
+            offset=offset,
+        )

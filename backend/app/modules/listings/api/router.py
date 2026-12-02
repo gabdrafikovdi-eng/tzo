@@ -1,12 +1,16 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 
 from backend.app.modules.auth.api.dependencies import get_current_user
 from backend.app.modules.listings.api.dependencies import get_listing_service
+from backend.app.modules.listings.models.listings import ListingStatus
 from backend.app.modules.listings.schemas.request import ListingCreate, ListingUpdate
-from backend.app.modules.listings.schemas.response import ListingResponse
+from backend.app.modules.listings.schemas.response import (
+    ListingListResponse,
+    ListingResponse,
+)
 from backend.app.modules.listings.service.listing_service import ListingService
 from backend.app.modules.user.schemas.response import UserResponse
 
@@ -35,4 +39,19 @@ async def update_listing(
 ) -> ListingResponse:
     return await _listing_service.update(
         user_id=current_user.id, listing_id=listing_id, listing=update_data
+    )
+
+
+@listing_router.get(
+    path="/me", response_model=ListingListResponse, status_code=status.HTTP_200_OK
+)
+async def get_listings_by_seller(
+    current_user: Annotated[UserResponse, Depends(get_current_user)],
+    _listing_service: Annotated[ListingService, Depends(get_listing_service)],
+    limit: Annotated[int, Query(ge=1, le=100, default=20)],
+    offset: Annotated[int, Query(ge=0, default=0)],
+    status: Annotated[ListingStatus | None, Query(default=None)],
+) -> ListingListResponse:
+    return await _listing_service.get_listings_by_seller(
+        user_id=current_user.id, limit=limit, offset=offset, status=status
     )

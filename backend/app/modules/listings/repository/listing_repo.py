@@ -1,9 +1,9 @@
 from uuid import UUID
 
-from sqlalchemy import update
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.listings.models.listings import Listing
+from backend.app.modules.listings.models.listings import Listing, ListingStatus
 
 
 class ListingRepo:
@@ -26,3 +26,31 @@ class ListingRepo:
         )
         result = await self._session.execute(stmt)
         return result.scalar_one_or_none()
+
+    async def get_listings_by_seller(
+        self,
+        seller_id: UUID,
+        limit: int,
+        offset: int,
+        status: ListingStatus | None = None,
+    ) -> tuple[list[Listing], int]:
+        filters = [Listing.seller_id == seller_id]
+
+        if status is not None:
+            filters.append[Listing.status == status]
+
+        count_stmt = select(func.count()).select_from(Listing).where(filters)
+
+        total = await self._session.execute(count_stmt)
+
+        stmt = (
+            select(Listing)
+            .where(*filters)
+            .order_by(Listing.created_at.desc(), Listing.id.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+
+        result = await self._session.execute(stmt)
+
+        return list(result.scalars().all()), total or 0

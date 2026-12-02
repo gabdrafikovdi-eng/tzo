@@ -23,3 +23,12 @@ class ListingResponse(BaseModel):
     max_link: str | None = None
     deal_terms: list[str] = []
     article_public: int
+
+
+class ListingListResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    items: ListingResponse
+    total: int
+    limit: int
+    offset: int
