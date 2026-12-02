@@ -5,6 +5,7 @@ from backend.app.modules.sellers.exceptions import (
     SellerNotFoundError,
     SellerUpdatedError,
 )
+from backend.app.modules.sellers.models.seller import SellerStatus
 from backend.app.modules.sellers.repository.seller_repo import SellerRepo
 from backend.app.modules.sellers.schemas.response import SellerResponse
 
@@ -40,3 +41,11 @@ class SellerService:
         if seller:
             return SellerResponse.model_validate(seller)
         raise SellerUpdatedError
+
+    async def get_active_seller(self, user_id: UUID, seller_status: SellerStatus):
+        seller = self._seller_repo.get_active_seller(
+            user_id=user_id, seller_status=seller_status
+        )
+        if seller:
+            return SellerResponse.model_validate(seller)
+        raise SellerNotFoundError(message="Не удалось найти активного Seller")

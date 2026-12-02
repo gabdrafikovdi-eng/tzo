@@ -1,9 +1,14 @@
 from uuid import UUID
 
+from backend.app.modules.listings.exceptions import (
+    EmptyUpdateDataError,
+    ListingNotFoundError,
+)
 from backend.app.modules.listings.models.listings import Listing
 from backend.app.modules.listings.repository.listing_repo import ListingRepo
-from backend.app.modules.listings.schemas.request import ListingCreate
+from backend.app.modules.listings.schemas.request import ListingCreate, ListingUpdate
 from backend.app.modules.listings.schemas.response import ListingResponse
+from backend.app.modules.sellers.models.seller import SellerStatus
 from backend.app.modules.sellers.service.seller import SellerService
 
 
@@ -13,8 +18,30 @@ class ListingService:
         self._seller_service = seller_service
 
     async def create(self, user_id: UUID, data: ListingCreate) -> ListingResponse:
-        seller = await self._seller_service.get_seller(user_id=user_id)
+        seller = await self._seller_service.get_active_seller(
+            user_id=user_id, seller_status=SellerStatus.ACTIVE
+        )
         created = await self._listing_repo.create(
             listing=Listing(**data.model_dump(), seller_id=seller.id)
         )
         return created
+
+    async def update(self, user_id: UUID, listing_id: UUID, listing: ListingUpdate):
+        seller = await self._seller_service.get_active_seller(
+            user_id=user_id, seller_status=SellerStatus.ACTIVE
+        )
+        update_data = listing.model_dump(exclude=True)
+
+        if not update_data:
+            raise EmptyUpdateDataError()
+
+        updated_listing = await self._listing_repo.update(
+            seller_id=seller.id,
+            listing_id=listing_id,
+            data=update_data,
+        )
+
+        if updated_listing is None:
+            raise ListingNotFoundError()
+
+        return ListingResponse.model_validate(updated_listing)
