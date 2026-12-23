@@ -37,11 +37,11 @@ class ListingRepo:
         filters = [Listing.seller_id == seller_id]
 
         if status is not None:
-            filters.append[Listing.status == status]
+            filters.append(Listing.status == status)
 
         count_stmt = select(func.count()).select_from(Listing).where(filters)
 
-        total = await self._session.execute(count_stmt)
+        total = (await self._session.execute(count_stmt)).scalar_one()
 
         stmt = (
             select(Listing)
