@@ -1,7 +1,7 @@
 from enum import StrEnum
 from uuid import UUID, uuid4
 
-from sqlalchemy import Enum, ForeignKey
+from sqlalchemy import Enum, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.app.core.base import Base, TimestampMixin
@@ -30,4 +30,7 @@ class Seller(Base, TimestampMixin):
         ),
         default=SellerStatus.ACTIVE,
     )
-    description: Mapped[str | None] = mapped_column(default=None)
+    brand_name: Mapped[str] = mapped_column(String(50), nullable=False)
+    description: Mapped[str | None] = mapped_column(
+        String(1000), default=None, nullable=True
+    )

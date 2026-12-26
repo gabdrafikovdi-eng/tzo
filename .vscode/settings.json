@@ -1,4 +1,8 @@
 {
+    "python.defaultInterpreterPath": "${workspaceFolder}/backend/.venv/Scripts/python.exe",
+    "python.analysis.extraPaths": [
+        "${workspaceFolder}/backend"
+    ],
     "cSpell.words": [
         "токене",
         "autoflush",
@@ -7,5 +11,6 @@
         "onupdate",
         "selectinload",
         "sessionmaker"
-    ]
+    ],
+    "kilo-code.new.languageCommitMessage": "ru"
 }
