@@ -37,3 +37,12 @@ class SellerUpdatedError(SellerError):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             error_code="SELLER_UPDATED_ERROR",
         )
+
+
+class SellerAlreadyExistsError(SellerError):
+    def __init__(self, message="У пользователя уже есть Seller"):
+        super().__init__(
+            message,
+            status_code=status.HTTP_409_CONFLICT,
+            error_code="SELLER_ALREADY_EXISTS_ERROR",
+        )

@@ -24,7 +24,8 @@ async def create_seller(
     _seller_service: Annotated[SellerService, Depends(get_seller_service)],
 ):
     seller = await _seller_service.create(
-        user_id=current_user.id, description=data.description
+        user_id=current_user.id,
+        data=data,
     )
     return seller
 
@@ -45,6 +46,4 @@ async def update_seller(
     current_user: Annotated[UserResponse, Depends(get_current_user)],
     _seller_service: Annotated[SellerService, Depends(get_seller_service)],
 ) -> SellerResponse:
-    return await _seller_service.update(
-        user_id=current_user.id, description=data.description
-    )
+    return await _seller_service.update(user_id=current_user.id, data=data)
