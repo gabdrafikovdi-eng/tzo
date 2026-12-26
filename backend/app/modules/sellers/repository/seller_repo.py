@@ -48,5 +48,6 @@ class SellerRepo:
         stmt = select(Seller).where(
             Seller.owner_user_id == user_id, Seller.status == SellerStatus.ACTIVE
         )
+
         result = await self._session.execute(stmt)
         return result.scalar_one_or_none()

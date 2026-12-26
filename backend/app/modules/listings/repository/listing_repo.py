@@ -1,3 +1,4 @@
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import func, select, update
@@ -16,7 +17,7 @@ class ListingRepo:
         return listing
 
     async def update(
-        self, seller_id: UUID, listing_id: UUID, data: dict
+        self, seller_id: UUID, listing_id: UUID, data: dict[str, Any]
     ) -> Listing | None:
         stmt = (
             update(Listing)
@@ -39,7 +40,7 @@ class ListingRepo:
         if status is not None:
             filters.append(Listing.status == status)
 
-        count_stmt = select(func.count()).select_from(Listing).where(filters)
+        count_stmt = select(func.count()).select_from(Listing).where(*filters)
 
         total = (await self._session.execute(count_stmt)).scalar_one()
 
@@ -54,3 +55,8 @@ class ListingRepo:
         result = await self._session.execute(stmt)
 
         return list(result.scalars().all()), total or 0
+
+    async def get_listing(self, listing_id: UUID) -> Listing | None:
+        stmt = select(Listing).where(Listing.id == listing_id)
+        result = await self._session.execute(stmt)
+        return result.scalar_one_or_none()

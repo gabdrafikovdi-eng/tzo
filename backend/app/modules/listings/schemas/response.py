@@ -28,7 +28,7 @@ class ListingResponse(BaseModel):
 class ListingListResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    items: ListingResponse
+    items: list[ListingResponse]
     total: int
     limit: int
     offset: int

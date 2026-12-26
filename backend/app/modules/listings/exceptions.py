@@ -3,7 +3,7 @@ from fastapi import status
 from backend.app.core.exceptions import AppException
 
 
-class SellerError(AppException):
+class ListingError(AppException):
     def __init__(self, message: str = "Listing Error"):
         super().__init__(
             message=message,
@@ -12,7 +12,7 @@ class SellerError(AppException):
         )
 
 
-class EmptyUpdateDataError(SellerError):
+class EmptyUpdateDataError(ListingError):
     def __init__(self, message="Ошибка: пустые данные для обновления"):
         super().__init__(
             message=message,
@@ -21,10 +21,19 @@ class EmptyUpdateDataError(SellerError):
         )
 
 
-class ListingNotFoundError(SellerError):
+class ListingNotFoundError(ListingError):
     def __init__(self, message="Объявление не найдено"):
         super().__init__(
             message=message,
             status_code=status.HTTP_404_NOT_FOUND,
             error_code="LISTING_NOT_FOUND",
+        )
+
+
+class ListingAccessDeniedError(ListingError):
+    def __init__(self, message="Нет доступа к объявлению"):
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_403_FORBIDDEN,
+            error_code="LISTING_ACCESS_DENIED",
         )
