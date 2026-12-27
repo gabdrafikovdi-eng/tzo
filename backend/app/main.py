@@ -3,6 +3,8 @@ from fastapi.responses import JSONResponse
 
 from backend.app.core.exceptions import AppException
 from backend.app.modules.auth.api.auth_router import auth_router
+from backend.app.modules.listings.api.router import listing_router
+from backend.app.modules.sellers.api.router import seller_router
 from backend.app.modules.user.api.user_router import user_router
 
 
@@ -25,6 +27,8 @@ def create_app() -> FastAPI:
 
     app.include_router(auth_router)
     app.include_router(user_router)
+    app.include_router(seller_router)
+    app.include_router(listing_router)
     return app
 
 
