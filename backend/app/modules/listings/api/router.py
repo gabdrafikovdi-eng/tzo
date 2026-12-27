@@ -48,9 +48,9 @@ async def update_listing(
 async def get_listings_by_seller(
     current_user: Annotated[UserResponse, Depends(get_current_user)],
     _listing_service: Annotated[ListingService, Depends(get_listing_service)],
-    limit: Annotated[int, Query(ge=1, le=100, default=20)],
-    offset: Annotated[int, Query(ge=0, default=0)],
-    status: Annotated[ListingStatus | None, Query(default=None)],
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    status: Annotated[ListingStatus | None, Query()] = None,
 ) -> ListingListResponse:
     return await _listing_service.get_listings_by_seller(
         user_id=current_user.id, limit=limit, offset=offset, status=status

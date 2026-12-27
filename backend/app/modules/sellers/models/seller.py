@@ -23,7 +23,7 @@ class Seller(Base, TimestampMixin):
     )
     status: Mapped[SellerStatus] = mapped_column(
         Enum(
-            "SellerStatus",
+            SellerStatus,
             name="seller_status",
             native_enum=False,
             values_callable=lambda enum: [x.value for x in enum],
