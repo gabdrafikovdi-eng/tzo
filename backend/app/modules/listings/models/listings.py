@@ -49,3 +49,8 @@ class Listing(Base, TimestampMixin):
         unique=True,
         index=True,
     )
+    total_quota: Mapped[int | None] = mapped_column(
+        default=None, nullable=True, comment="None = без ограничений"
+    )
+    reserved_count: Mapped[int] = mapped_column(default=0, nullable=False)
+    completed_count: Mapped[int] = mapped_column(default=0)
