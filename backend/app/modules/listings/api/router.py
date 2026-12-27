@@ -14,10 +14,10 @@ from backend.app.modules.listings.schemas.response import (
 from backend.app.modules.listings.service.listing_service import ListingService
 from backend.app.modules.user.schemas.response import UserResponse
 
-listing_router = APIRouter(prefix="/listings")
+router = APIRouter(prefix="/listings")
 
 
-@listing_router.post(
+@router.post(
     path="", response_model=ListingResponse, status_code=status.HTTP_201_CREATED
 )
 async def create_listing(
@@ -28,7 +28,7 @@ async def create_listing(
     return await _listing_service.create(user_id=current_user.id, data=data)
 
 
-@listing_router.patch(
+@router.patch(
     path="/{listing_id}", response_model=ListingResponse, status_code=status.HTTP_200_OK
 )
 async def update_listing(
@@ -42,7 +42,7 @@ async def update_listing(
     )
 
 
-@listing_router.get(
+@router.get(
     path="/me", response_model=ListingListResponse, status_code=status.HTTP_200_OK
 )
 async def get_listings_by_seller(

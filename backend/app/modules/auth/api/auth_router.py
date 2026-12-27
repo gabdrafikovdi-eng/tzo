@@ -14,10 +14,10 @@ from backend.app.modules.auth.schemas.response import AuthResponse
 from backend.app.modules.auth.service.auth_service import AuthService
 from backend.app.modules.user.schemas.response import UserResponse
 
-auth_router = APIRouter(prefix="/auth", tags=["Auth"])
+router = APIRouter(prefix="/auth", tags=["Auth"])
 
 
-@auth_router.post(
+@router.post(
     "/telegram", response_model=AuthResponse, status_code=status.HTTP_200_OK
 )
 async def authenticate_telegram(
@@ -39,7 +39,7 @@ async def authenticate_telegram(
     return AuthResponse(access_token=result.access_token, token_type="Bearer")
 
 
-@auth_router.post(
+@router.post(
     "/refresh", response_model=AuthResponse, status_code=status.HTTP_200_OK
 )
 async def refresh_tokens(
@@ -61,7 +61,7 @@ async def refresh_tokens(
     return AuthResponse(access_token=result.access_token, token_type="Bearer")
 
 
-@auth_router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 async def logout(
     response: Response,
     refresh_token: Annotated[str, Depends(get_refresh_token)],
@@ -78,7 +78,7 @@ async def logout(
     await _auth_service.logout(refresh_token=refresh_token)
 
 
-@auth_router.post("/logout-all", status_code=status.HTTP_204_NO_CONTENT)
+@router.post("/logout-all", status_code=status.HTTP_204_NO_CONTENT)
 async def logout_all(
     response: Response,
     current_user: Annotated[UserResponse, Depends(get_current_user)],

@@ -12,10 +12,10 @@ from backend.app.modules.sellers.schemas.response import SellerResponse
 from backend.app.modules.sellers.service.seller import SellerService
 from backend.app.modules.user.schemas.response import UserResponse
 
-seller_router = APIRouter(prefix="/sellers")
+router = APIRouter(prefix="/sellers")
 
 
-@seller_router.post(
+@router.post(
     "", response_model=SellerResponse, status_code=status.HTTP_201_CREATED
 )
 async def create_seller(
@@ -30,7 +30,7 @@ async def create_seller(
     return seller
 
 
-@seller_router.get("/me", response_model=SellerResponse, status_code=status.HTTP_200_OK)
+@router.get("/me", response_model=SellerResponse, status_code=status.HTTP_200_OK)
 async def get_seller(
     current_user: Annotated[UserResponse, Depends(get_current_user)],
     _seller_service: Annotated[SellerService, Depends(get_seller_service)],
@@ -38,7 +38,7 @@ async def get_seller(
     return await _seller_service.get_seller(user_id=current_user.id)
 
 
-@seller_router.patch(
+@router.patch(
     "/me", response_model=SellerResponse, status_code=status.HTTP_200_OK
 )
 async def update_seller(

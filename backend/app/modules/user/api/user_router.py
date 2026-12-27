@@ -8,10 +8,10 @@ from backend.app.modules.user.schemas.request import UserUpdate
 from backend.app.modules.user.schemas.response import UserResponse
 from backend.app.modules.user.service.user_service import UserService
 
-user_router = APIRouter(prefix="/user", tags=["User"])
+router = APIRouter(prefix="/user", tags=["User"])
 
 
-@user_router.get(
+@router.get(
     path="/me", response_model=UserResponse, status_code=status.HTTP_200_OK
 )
 async def get_me(
@@ -20,7 +20,7 @@ async def get_me(
     return user
 
 
-@user_router.patch(
+@router.patch(
     path="/me", response_model=UserResponse, status_code=status.HTTP_200_OK
 )
 async def update_user(
@@ -32,7 +32,7 @@ async def update_user(
     return UserResponse(id=user.id, name=user.name, is_active=user.is_active)
 
 
-@user_router.delete(path="/me", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(path="/me", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_user(
     current_user: Annotated[UserResponse, Depends(get_current_user)],
     user_service: Annotated[UserService, Depends(get_user_service)],
