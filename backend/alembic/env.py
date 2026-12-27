@@ -15,7 +15,7 @@ from backend.app.core.config import data_base_conf
 from backend.app.modules.auth.models.auth_identity import AuthIdentity  # noqa: F401
 from backend.app.modules.auth.models.refresh_token import RefreshToken  # noqa: F401
 from backend.app.modules.auth.models.user_session import UserSession  # noqa: F401
-from backend.app.modules.listings.models.listings import Listings  # noqa: F401
+from backend.app.modules.listings.models.listings import Listing  # noqa: F401
 from backend.app.modules.sellers.models.seller import Seller  # noqa: F401
 from backend.app.modules.user.models.user import User  # noqa: F401
 

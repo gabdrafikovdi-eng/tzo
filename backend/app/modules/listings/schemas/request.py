@@ -16,7 +16,7 @@ class ListingCreate(BaseModel):
     status: ListingStatus = ListingStatus.ACTIVE
     telegram_link: str | None = None
     max_link: str | None = None
-    deal_terms: list[str] = []
+    deal_terms: list[str] = Field(default_factory=list)
 
 
 class ListingUpdate(BaseModel):
@@ -33,4 +33,4 @@ class ListingUpdate(BaseModel):
     status: ListingStatus | None = Field(default=None)
     telegram_link: str | None = None
     max_link: str | None = None
-    deal_terms: list[str] = []
+    deal_terms: list[str] = Field(default_factory=list)

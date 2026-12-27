@@ -21,7 +21,7 @@ class ListingResponse(BaseModel):
     status: ListingStatus
     telegram_link: str | None = None
     max_link: str | None = None
-    deal_terms: list[str] = []
+    deal_terms: list[str] = Field(default_factory=list)
     article_public: int
 
 

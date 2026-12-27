@@ -23,7 +23,7 @@ async def get_async_session() -> AsyncGenerator:
             else:
                 await session.rollback()
             raise
-        except BaseException:
+        except Exception:
             await session.rollback()
             raise
         else:

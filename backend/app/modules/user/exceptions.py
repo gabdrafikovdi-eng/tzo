@@ -1,7 +1,8 @@
 from typing import Any
 
-from app.core.exceptions import AppException
 from fastapi import status
+
+from backend.app.core.exceptions import AppException
 
 
 class UserError(AppException):
