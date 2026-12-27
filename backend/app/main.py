@@ -1,7 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 from backend.app.core.exceptions import AppException
-from backend.app.core.handler import app_exception_handler
 from backend.app.modules.auth.api.auth_router import auth_router
 from backend.app.modules.user.api.user_router import user_router
 
@@ -9,7 +9,20 @@ from backend.app.modules.user.api.user_router import user_router
 def create_app() -> FastAPI:
     """Create the HTTP application and register its public modules."""
     app = FastAPI()
-    app.add_exception_handler(AppException, app_exception_handler)
+
+    @app.exception_handler(AppException)
+    async def app_exception_handler(
+        request: Request, exc: AppException
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={
+                "error_code": exc.error_code,
+                "message": exc.message,
+                "details": exc.details,
+            },
+        )
+
     app.include_router(auth_router)
     app.include_router(user_router)
     return app

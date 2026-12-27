@@ -1,9 +1,23 @@
+from typing import Any
+
 from fastapi import status
 
 from backend.app.core.exceptions import AppException
 
 
-class SessionNotFoundError(AppException):
+class AuthError(AppException):
+    def __init__(
+        self,
+        message: str,
+        commit_on_error: bool = False,
+        status_code: int = status.HTTP_500_INTERNAL_SERVER_ERROR,
+        error_code: str = "AUTH_ERROR",
+        details: dict[str, Any] | None = None,
+    ):
+        super().__init__(message, commit_on_error, status_code, error_code, details)
+
+
+class SessionNotFoundError(AuthError):
     def __init__(self, message: str = "Сессия не найдена"):
         super().__init__(
             message=message,
@@ -12,7 +26,7 @@ class SessionNotFoundError(AppException):
         )
 
 
-class SessionRevokedError(AppException):
+class SessionRevokedError(AuthError):
     def __init__(self, message: str = "Сессия отозвана"):
         super().__init__(
             message=message,
@@ -21,7 +35,7 @@ class SessionRevokedError(AppException):
         )
 
 
-class SessionExpiredError(AppException):
+class SessionExpiredError(AuthError):
     def __init__(self, message: str = "Сессия истекла"):
         super().__init__(
             message=message,
@@ -30,7 +44,7 @@ class SessionExpiredError(AppException):
         )
 
 
-class RefreshTokenReplayError(AppException):
+class RefreshTokenReplayError(AuthError):
     def __init__(
         self, message: str = "Обнаружено повторное использование refresh-токена"
     ):
@@ -38,11 +52,11 @@ class RefreshTokenReplayError(AppException):
             message=message,
             status_code=status.HTTP_401_UNAUTHORIZED,
             error_code="REFRESH_TOKEN_REPLAY",
+            commit_on_error=True,
         )
-        self.commit_on_error = True
 
 
-class InvalidRefreshTokenError(AppException):
+class InvalidRefreshTokenError(AuthError):
     def __init__(self, message: str = "Недействительный refresh-токен"):
         super().__init__(
             message=message,
@@ -51,7 +65,7 @@ class InvalidRefreshTokenError(AppException):
         )
 
 
-class UnknownRefreshTokenError(AppException):
+class UnknownRefreshTokenError(AuthError):
     def __init__(self, message: str = "Refresh-токен не найден"):
         super().__init__(
             message=message,
@@ -60,7 +74,7 @@ class UnknownRefreshTokenError(AppException):
         )
 
 
-class RefreshTokenHistoryError(AppException):
+class RefreshTokenHistoryError(AuthError):
     def __init__(self, message: str = "История refresh-токенов повреждена"):
         super().__init__(
             message=message,
@@ -69,7 +83,7 @@ class RefreshTokenHistoryError(AppException):
         )
 
 
-class InactiveUserError(AppException):
+class InactiveUserError(AuthError):
     def __init__(self, message: str = "Пользователь заблокирован"):
         super().__init__(
             message=message,
@@ -78,7 +92,7 @@ class InactiveUserError(AppException):
         )
 
 
-class InvalidAccessTokenError(AppException):
+class InvalidAccessTokenError(AuthError):
     def __init__(self, message: str = "Недействительный access-токен"):
         super().__init__(
             message=message,
@@ -87,7 +101,7 @@ class InvalidAccessTokenError(AppException):
         )
 
 
-class UserNotFoundError(AppException):
+class UserNotFoundError(AuthError):
     def __init__(self, message: str = "Пользователь не найден"):
         super().__init__(
             message=message,
@@ -96,7 +110,7 @@ class UserNotFoundError(AppException):
         )
 
 
-class LastIdentityError(AppException):
+class LastIdentityError(AuthError):
     def __init__(self, message: str = "Нельзя отвязать последний способ входа"):
         super().__init__(
             message=message,
@@ -105,7 +119,7 @@ class LastIdentityError(AppException):
         )
 
 
-class IdentityDeleteError(AppException):
+class IdentityDeleteError(AuthError):
     def __init__(self, message: str = "Не удалось удалить идентичность"):
         super().__init__(
             message=message,
@@ -114,7 +128,7 @@ class IdentityDeleteError(AppException):
         )
 
 
-class IdentityAlreadyLinkedError(AppException):
+class IdentityAlreadyLinkedError(AuthError):
     def __init__(
         self, message: str = "Эта identity уже привязана к другому пользователю"
     ):
@@ -125,7 +139,7 @@ class IdentityAlreadyLinkedError(AppException):
         )
 
 
-class IdentityResolutionError(AppException):
+class IdentityResolutionError(AuthError):
     def __init__(self, message: str = "Не удалось разрешить идентичность пользователя"):
         super().__init__(
             message=message,

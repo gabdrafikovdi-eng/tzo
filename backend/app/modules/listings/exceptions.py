@@ -1,15 +1,20 @@
+from typing import Any
+
 from fastapi import status
 
 from backend.app.core.exceptions import AppException
 
 
 class ListingError(AppException):
-    def __init__(self, message: str = "Listing Error"):
-        super().__init__(
-            message=message,
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            error_code="LISTING_ERROR",
-        )
+    def __init__(
+        self,
+        message: str,
+        commit_on_error: bool = False,
+        status_code: int = status.HTTP_500_INTERNAL_SERVER_ERROR,
+        error_code: str = "LISTING_ERROR",
+        details: dict[str, Any] | None = None,
+    ):
+        super().__init__(message, commit_on_error, status_code, error_code, details)
 
 
 class EmptyUpdateDataError(ListingError):
