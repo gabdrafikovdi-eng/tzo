@@ -12,5 +12,12 @@
         "selectinload",
         "sessionmaker"
     ],
-    "kilo-code.new.languageCommitMessage": "ru"
+    "kilo-code.new.languageCommitMessage": "ru",
+    "python-envs.pythonProjects": [
+        {
+            "path": "diagram-demo",
+            "envManager": "ms-python.python:venv",
+            "packageManager": "ms-python.python:pip"
+        }
+    ]
 }
