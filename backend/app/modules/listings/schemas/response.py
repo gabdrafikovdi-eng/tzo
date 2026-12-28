@@ -1,4 +1,5 @@
 from decimal import Decimal
+from typing import Any
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -21,7 +22,7 @@ class ListingResponse(BaseModel):
     status: ListingStatus
     telegram_link: str | None = None
     max_link: str | None = None
-    deal_terms: list[str] = Field(default_factory=list)
+    deal_terms: dict[str, Any] = Field(default_factory=dict)
     article_public: int
 
 

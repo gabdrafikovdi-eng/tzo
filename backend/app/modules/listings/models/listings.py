@@ -1,5 +1,6 @@
 from decimal import Decimal
 from enum import StrEnum
+from typing import Any
 from uuid import UUID, uuid4
 
 from sqlalchemy import JSON, BigInteger, Enum, ForeignKey, Numeric, Sequence, String
@@ -41,7 +42,7 @@ class Listing(Base, TimestampMixin):
     )
     telegram_link: Mapped[str | None] = mapped_column(default=None)
     max_link: Mapped[str | None] = mapped_column(default=None)
-    deal_terms: Mapped[list[str]] = mapped_column(JSON, default=list)
+    deal_terms: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     article_public: Mapped[int] = mapped_column(
         BigInteger,
         article_seq,
