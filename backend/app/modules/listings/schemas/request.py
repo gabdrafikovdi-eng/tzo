@@ -34,3 +34,21 @@ class ListingUpdate(BaseModel):
     telegram_link: str | None = None
     max_link: str | None = None
     deal_terms: list[str] = Field(default_factory=list)
+
+
+class DealTerms(BaseModel):
+    search_queries: list[str] = Field(
+        min_length=1,
+        description="Список ключевых запросов для поиска товара на мп",
+    )
+    behavior_instructions
+    prepayment_required
+    cart_hold_hours
+    require_search_screenshot
+    require_cart_screenshot
+    require_pickup_receipt
+    review_mode
+    review_text
+    payout_condition
+    cashback_amount
+    currency

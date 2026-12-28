@@ -13,6 +13,11 @@
         "a43ba89f-4127-4e61-9d79-39cd519c7486": "1000"
       },
       "enabled": true
+    },
+    "erd-editor": {
+      "type": "local",
+      "command": ["npx", "-y", "@dineug/erd-editor-mcp"],
+      "enabled": true
     }
   },
   "commit_message": {

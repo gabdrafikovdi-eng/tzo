@@ -133,3 +133,23 @@ async def test_patch_listing_owner_200(listing, seller_user) -> None:
     data = response.json()
     assert data["id"] == str(listing)
     assert data["title"] == "Updated Title"
+
+
+@pytest.mark.asyncio
+async def test_get_listing_detail_200(listing, seller_user) -> None:
+    client, _user_id, seller_id = seller_user
+    response = await client.get(f"{LISTINGS_BASE}/{listing}")
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["id"] == str(listing)
+    assert data["seller_id"] == str(seller_id)
+    assert data["title"] == VALID_LISTING["title"]
+    assert isinstance(data["article_public"], int)
+
+
+@pytest.mark.asyncio
+async def test_get_listing_not_found_404(seller_user) -> None:
+    client, _user_id, _seller_id = seller_user
+    response = await client.get(f"{LISTINGS_BASE}/{uuid4()}")
+    assert response.status_code == 404
+    assert response.json()["error_code"] == ListingNotFoundError().error_code

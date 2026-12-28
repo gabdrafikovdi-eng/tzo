@@ -1,0 +1,108 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dineug/erd-editor/main/json-schema/schema.json",
+  "version": "3.0.0",
+  "settings": {
+    "originX": 0,
+    "originY": 0,
+    "zoomLevel": 1,
+    "show": 431,
+    "database": 16,
+    "databaseName": "",
+    "canvasType": "ERD",
+    "language": 1,
+    "tableNameCase": 4,
+    "columnNameCase": 2,
+    "bracketType": 1,
+    "relationshipDataTypeSync": true,
+    "columnOrder": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64
+    ],
+    "maxWidthComment": -1,
+    "lockSettings": 63
+  },
+  "doc": {
+    "tableIds": [
+      "03hi14hw7y653ufd0b8kjnpza",
+      "03hi14s8gh0gcw434uxzykttj"
+    ],
+    "relationshipIds": [
+      "03hi15i3rdlusm1vodqebxod8"
+    ]
+  },
+  "collections": {
+    "tableEntities": {
+      "03hi14hw7y653ufd0b8kjnpza": {
+        "id": "03hi14hw7y653ufd0b8kjnpza",
+        "name": "User",
+        "columnIds": [
+          "03hi14iprenof5w7vet4ixk1b"
+        ],
+        "ui": {
+          "x": 2.8708,
+          "y": 424.9034
+        }
+      },
+      "03hi14s8gh0gcw434uxzykttj": {
+        "id": "03hi14s8gh0gcw434uxzykttj",
+        "name": "Seller",
+        "columnIds": [
+          "03hi14ttt98qk6kmkewtj1ktj",
+          "03hi15i3rdlusm1vodn1hdtec"
+        ],
+        "ui": {
+          "x": 695.7742,
+          "y": 413.1386
+        }
+      }
+    },
+    "tableColumnEntities": {
+      "03hi14iprenof5w7vet4ixk1b": {
+        "id": "03hi14iprenof5w7vet4ixk1b",
+        "tableId": "03hi14hw7y653ufd0b8kjnpza",
+        "name": "id",
+        "dataType": "uuid",
+        "options": 2
+      },
+      "03hi14ttt98qk6kmkewtj1ktj": {
+        "id": "03hi14ttt98qk6kmkewtj1ktj",
+        "tableId": "03hi14s8gh0gcw434uxzykttj",
+        "name": "id",
+        "dataType": "uuid",
+        "options": 10
+      },
+      "03hi15i3rdlusm1vodn1hdtec": {
+        "id": "03hi15i3rdlusm1vodn1hdtec",
+        "tableId": "03hi14s8gh0gcw434uxzykttj",
+        "name": "owner_user_id",
+        "dataType": "uuid",
+        "options": 8
+      }
+    },
+    "relationshipEntities": {
+      "03hi15i3rdlusm1vodqebxod8": {
+        "id": "03hi15i3rdlusm1vodqebxod8",
+        "relationshipType": 2,
+        "onDelete": 4,
+        "onUpdate": 1,
+        "start": {
+          "tableId": "03hi14hw7y653ufd0b8kjnpza",
+          "columnIds": [
+            "03hi14iprenof5w7vet4ixk1b"
+          ]
+        },
+        "end": {
+          "tableId": "03hi14s8gh0gcw434uxzykttj",
+          "columnIds": [
+            "03hi15i3rdlusm1vodn1hdtec"
+          ]
+        }
+      }
+    }
+  }
+}

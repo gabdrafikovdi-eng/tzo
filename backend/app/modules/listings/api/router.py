@@ -8,9 +8,10 @@ from backend.app.modules.listings.api.dependencies import get_listing_service
 from backend.app.modules.listings.models.listings import ListingStatus
 from backend.app.modules.listings.schemas.request import ListingCreate, ListingUpdate
 from backend.app.modules.listings.schemas.response import (
+    ListingDetail,
     ListingListResponse,
+    ListingPublicDetail,
     ListingPublicListResponse,
-    ListingResponse,
 )
 from backend.app.modules.listings.service.listing_service import ListingService
 from backend.app.modules.user.schemas.response import UserResponse
@@ -19,25 +20,25 @@ router = APIRouter(prefix="/listings", tags=["Listing"])
 
 
 @router.post(
-    path="", response_model=ListingResponse, status_code=status.HTTP_201_CREATED
+    path="", response_model=ListingDetail, status_code=status.HTTP_201_CREATED
 )
 async def create_listing(
     data: ListingCreate,
     _listing_service: Annotated[ListingService, Depends(get_listing_service)],
     current_user: Annotated[UserResponse, Depends(get_current_user)],
-) -> ListingResponse:
+) -> ListingDetail:
     return await _listing_service.create(user_id=current_user.id, data=data)
 
 
 @router.patch(
-    path="/{listing_id}", response_model=ListingResponse, status_code=status.HTTP_200_OK
+    path="/{listing_id}", response_model=ListingDetail, status_code=status.HTTP_200_OK
 )
 async def update_listing(
     listing_id: UUID,
     update_data: ListingUpdate,
     _listing_service: Annotated[ListingService, Depends(get_listing_service)],
     current_user: Annotated[UserResponse, Depends(get_current_user)],
-) -> ListingResponse:
+) -> ListingDetail:
     return await _listing_service.update(
         user_id=current_user.id, listing_id=listing_id, listing=update_data
     )
@@ -56,6 +57,18 @@ async def get_listings_by_seller(
     return await _listing_service.get_listings_by_seller(
         user_id=current_user.id, limit=limit, offset=offset, status=status
     )
+
+
+@router.get(
+    path="/{listing_id}",
+    response_model=ListingPublicDetail,
+    status_code=status.HTTP_200_OK,
+)
+async def get_listing(
+    listing_id: UUID,
+    _listing_service: Annotated[ListingService, Depends(get_listing_service)],
+) -> ListingPublicDetail:
+    return await _listing_service.get_listing_by_id(listing_id=listing_id)
 
 
 @router.get(
