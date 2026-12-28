@@ -10,6 +10,8 @@ from backend.app.modules.listings.repository.listing_repo import ListingRepo
 from backend.app.modules.listings.schemas.request import ListingCreate, ListingUpdate
 from backend.app.modules.listings.schemas.response import (
     ListingListResponse,
+    ListingPublicListResponse,
+    ListingPublicResponse,
     ListingResponse,
 )
 from backend.app.modules.sellers.service.seller import SellerService
@@ -62,6 +64,17 @@ class ListingService:
 
         return ListingListResponse(
             items=[ListingResponse.model_validate(x) for x in listings],
+            total=total,
+            limit=limit,
+            offset=offset,
+        )
+
+    async def get_listings(self, status: ListingStatus, limit: int, offset: int):
+        listings, total = await self._listing_repo.get_listings(
+            offset=offset, limit=limit, status=status
+        )
+        return ListingPublicListResponse(
+            items=[ListingPublicResponse.model_validate(x) for x in listings],
             total=total,
             limit=limit,
             offset=offset,

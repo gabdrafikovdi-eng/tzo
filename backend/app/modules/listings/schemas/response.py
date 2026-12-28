@@ -32,3 +32,25 @@ class ListingListResponse(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+class ListingPublicResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    seller_id: UUID
+    title: str = Field(min_length=3, max_length=100)
+    price: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+    discount_price: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+    discount_percent: Decimal = Field(
+        default=Decimal("100.00"), ge=0, le=100, max_digits=5, decimal_places=2
+    )
+
+
+class ListingPublicListResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    items: list[ListingPublicResponse]
+    total: int
+    limit: int
+    offset: int

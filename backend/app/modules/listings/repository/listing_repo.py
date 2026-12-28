@@ -60,3 +60,23 @@ class ListingRepo:
         stmt = select(Listing).where(Listing.id == listing_id)
         result = await self._session.execute(stmt)
         return result.scalar_one_or_none()
+
+    async def get_listings(
+        self, offset: int, limit: int, status: ListingStatus | None = None
+    ) -> tuple[list[Listing], int]:
+        filters = []
+        if status is not None:
+            filters.append(Listing.status == status)
+        count_stmt = select(func.count()).select_from(Listing).where(*filters)
+        total = (await self._session.execute(count_stmt)).scalar_one()
+
+        stmt = (
+            select(Listing)
+            .where(*filters)
+            .order_by(Listing.created_at.desc(), Listing.article_public.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+
+        result = await self._session.execute(stmt)
+        return list(result.scalars().all()), total or 0

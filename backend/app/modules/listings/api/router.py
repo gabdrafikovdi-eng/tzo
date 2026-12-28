@@ -9,12 +9,13 @@ from backend.app.modules.listings.models.listings import ListingStatus
 from backend.app.modules.listings.schemas.request import ListingCreate, ListingUpdate
 from backend.app.modules.listings.schemas.response import (
     ListingListResponse,
+    ListingPublicListResponse,
     ListingResponse,
 )
 from backend.app.modules.listings.service.listing_service import ListingService
 from backend.app.modules.user.schemas.response import UserResponse
 
-router = APIRouter(prefix="/listings")
+router = APIRouter(prefix="/listings", tags=["Listing"])
 
 
 @router.post(
@@ -54,4 +55,17 @@ async def get_listings_by_seller(
 ) -> ListingListResponse:
     return await _listing_service.get_listings_by_seller(
         user_id=current_user.id, limit=limit, offset=offset, status=status
+    )
+
+
+@router.get(
+    path="", response_model=ListingPublicListResponse, status_code=status.HTTP_200_OK
+)
+async def get_active_listings(
+    _listing_service: Annotated[ListingService, Depends(get_listing_service)],
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+):
+    return await _listing_service.get_listings(
+        status=ListingStatus.ACTIVE, limit=limit, offset=offset
     )
