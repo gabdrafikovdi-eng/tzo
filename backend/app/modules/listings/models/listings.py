@@ -16,6 +16,13 @@ class ListingStatus(StrEnum):
     ARCHIVED = "archived"
 
 
+class Marketplace(StrEnum):
+    WILDBERRIES = "wildberries"
+    OZON = "ozon"
+    YANDEX_MARKET = "yandex_market"
+    OTHER = "other"
+
+
 article_seq = Sequence(name="listing_article_seq", start=1, increment=1)
 
 
@@ -29,11 +36,14 @@ class Listing(Base, TimestampMixin):
     # Информация о товаре
     title: Mapped[str] = mapped_column(String(100), nullable=False)
     description: Mapped[str] = mapped_column(String(1000), nullable=False)
-    price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
-    discount_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+
+    # Цена
+    marketplace_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+    # discount_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     discount_percent: Mapped[Decimal] = mapped_column(
         Numeric(5, 2), default="100.00", server_default="100.00"
     )
+
     status: Mapped[ListingStatus] = mapped_column(
         Enum(
             ListingStatus,
@@ -49,18 +59,24 @@ class Listing(Base, TimestampMixin):
         unique=True,
         index=True,
     )
-    article_mp: Mapped[int] = mapped_column(
-        BigInteger, nullable=False, comment="Артикул товара на мп"
+    article_mp: Mapped[str] = mapped_column(
+        String(100), nullable=False, comment="Артикул товара на мп"
     )
-
+    marketplace: Mapped[Marketplace] = mapped_column(
+        Enum(
+            Marketplace,
+            name="marketplace",
+            native_enum=False,
+            values_callable=lambda enum: [x.value for x in enum],
+        ),
+        nullable=False,
+    )
+    # Квоты на количество доступных заказов
     total_quota: Mapped[int | None] = mapped_column(
         default=None, nullable=True, comment="None = без ограничений"
     )
     reserved_count: Mapped[int] = mapped_column(default=0, nullable=False)
     completed_count: Mapped[int] = mapped_column(default=0)
-
-    # deal_terms: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
-
     search_queries: Mapped[list["SearchQueries"]] = relationship(
         back_populates="listing",
         cascade="all, delete-orphan",
@@ -68,8 +84,7 @@ class Listing(Base, TimestampMixin):
     terms: Mapped[dict[str, Any]] = mapped_column(
         JSONB,
         nullable=False,
-        default=lambda: {"schema_version": 1, "steps": []},
-        comment="Условия сделки",
+        comment="Условия сделки, обязательное поле",
     )
 
 
