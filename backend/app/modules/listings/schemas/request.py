@@ -1,6 +1,14 @@
 from decimal import Decimal
+from typing import Annotated
 
-from pydantic import BaseModel, Field
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 from backend.app.modules.listings.models.listings import ListingStatus
 
@@ -36,19 +44,43 @@ class ListingUpdate(BaseModel):
     deal_terms: list[str] = Field(default_factory=list)
 
 
-class DealTerms(BaseModel):
-    search_queries: list[str] = Field(
-        min_length=1,
-        description="Список ключевых запросов для поиска товара на мп",
-    )
-    behavior_instructions
-    prepayment_required
-    cart_hold_hours
-    require_search_screenshot
-    require_cart_screenshot
-    require_pickup_receipt
-    review_mode
-    review_text
-    payout_condition
-    cashback_amount
-    currency
+def validate_unique_orders(steps: list["DealTermStep"]) -> list[DealTermStep]:
+    orders = [s.order for s in steps]
+    if len(orders) != len(set(orders)):
+        raise ValueError("Порядковые номера шагов не должны повторяться")
+    return steps
+
+
+StrictSteps = Annotated[
+    list["DealTermStep"],
+    Field(min_length=1, max_length=50),
+    AfterValidator(validate_unique_orders),
+]
+
+
+class DealTermStep(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    order: int = Field(ge=1, le=100, description="Порядковый номер шага")
+    instruction: str = Field(min_length=5, max_length=300, description="Текст условия")
+
+    @field_validator("instruction")
+    @classmethod
+    def cleaned_instruction(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Текст условия не может быть пустым")
+        return cleaned
+
+
+class DealTermsPayload(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    schema_version: int = Field(default=1, ge=1)
+    steps: StrictSteps
+
+    @model_validator(mode="after")
+    def validator_contiguous_order(self) -> "DealTermsPayload":
+        expected = list(range(1, len(self.steps) + 1))
+        actual_sorted = sorted(step.order for step in self.steps)
+        if actual_sorted != expected:
+            raise ValueError("Шаги должны быть пронумерованы подряд от 1 до N")
+        return self

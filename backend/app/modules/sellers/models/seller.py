@@ -34,3 +34,5 @@ class Seller(Base, TimestampMixin):
     description: Mapped[str | None] = mapped_column(
         String(1000), default=None, nullable=True
     )
+    telegram_link: Mapped[str | None] = mapped_column(default=None)
+    max_link: Mapped[str | None] = mapped_column(default=None)
