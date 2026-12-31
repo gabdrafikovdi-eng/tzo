@@ -5,9 +5,16 @@ from backend.app.modules.listings.exceptions import (
     ListingAccessDeniedError,
     ListingNotFoundError,
 )
-from backend.app.modules.listings.models.listings import Listing, ListingStatus
+from backend.app.modules.listings.models.listings import (
+    Listing,
+    ListingStatus,
+    SearchQueries,
+)
 from backend.app.modules.listings.repository.listing_repo import ListingRepo
-from backend.app.modules.listings.schemas.request import ListingCreate, ListingUpdate
+from backend.app.modules.listings.schemas.request import (
+    ListingCreateRequest,
+    ListingUpdate,
+)
 from backend.app.modules.listings.schemas.response import (
     ListingDetail,
     ListingItem,
@@ -24,12 +31,27 @@ class ListingService:
         self._listing_repo = listing_repo
         self._seller_service = seller_service
 
-    async def create(self, user_id: UUID, data: ListingCreate) -> ListingDetail:
+    async def create(self, user_id: UUID, data: ListingCreateRequest):
+        # seller = await self._seller_service.get_active_seller(user_id=user_id)
+        # created = await self._listing_repo.create(
+        #     listing=Listing(**data.model_dump(), seller_id=seller.id)
+        # )
+        # return ListingDetail.model_validate(created)
         seller = await self._seller_service.get_active_seller(user_id=user_id)
-        created = await self._listing_repo.create(
-            listing=Listing(**data.model_dump(), seller_id=seller.id)
+
+        listing_data = data.model_dump(
+            exclude={"search_queries", "terms"}, mode="python"
         )
-        return ListingDetail.model_validate(created)
+        listing = Listing(
+            seller_id=seller.id,
+            terms=data.terms.model_dump(mode="json"),
+            search_queries=[
+                SearchQueries(**item.model_dump()) for item in data.search_queries
+            ],
+            **listing_data,
+        )
+
+        created = await self._listing_repo.create(listing=listing)
 
     async def update(self, user_id: UUID, listing_id: UUID, listing: ListingUpdate):
         seller = await self._seller_service.get_active_seller(user_id=user_id)
