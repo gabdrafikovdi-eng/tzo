@@ -121,3 +121,36 @@ class ListingCreateRequest(BaseModel):
     )
     search_queries: list[SearchQueriesCreate] = Field(min_length=1)
     terms: DealTermsPayload
+
+
+class ListingUpdateRequest(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    title: str | None = Field(default=None, min_length=5, max_length=100)
+    description: str | None = Field(default=None, min_length=10, max_length=1000)
+
+    marketplace_price: Decimal | None = Field(
+        default=None,
+        gt=0,
+        max_digits=10,
+        decimal_places=2,
+        description="Цена на маркетплейс",
+    )
+    cashback_percent: Decimal | None = Field(
+        default=None,
+        gt=0,
+        le=100,
+        max_digits=5,
+        decimal_places=2,
+        description="Процент скидки",
+    )
+    status: ListingStatus | None = Field(default=None)
+
+    article_mp: str | None = Field(
+        default=None, min_length=1, max_length=100, description="Артикул товара на МП"
+    )
+    marketplace: Marketplace | None = Field(default=None)
+    total_quota: int | None = Field(
+        default=None, le=500, description="None = без ограничений"
+    )
+    terms: DealTermsPayload | None

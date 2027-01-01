@@ -1,8 +1,10 @@
 from decimal import Decimal
+from typing import Generic, TypeVar
+from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, computed_field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 
-from backend.app.modules.listings.models.listings import Marketplace
+from backend.app.modules.listings.models.listings import ListingStatus, Marketplace
 
 # class ListingBase(BaseModel):
 #     model_config = ConfigDict(from_attributes=True)
@@ -61,13 +63,51 @@ from backend.app.modules.listings.models.listings import Marketplace
 #     offset: int
 
 
-class ListingBaseResponse(BaseModel):
+class SearchQueriesBase(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    query_text: str
+
+
+class SearchQueriesPrivate(SearchQueriesBase):
+    is_active: bool
+
+
+SearchQueriesT = TypeVar("SearchQueriesT", bound=SearchQueriesBase)
+
+
+class DealTermStep(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    order: int = Field(
+        ge=1,
+        le=50,
+        description="Порядковый номер шага. ",
+    )
+    instruction: str = Field(
+        description="Текст условия. Пример - (Шаг 1: Найти товар по запросу - Мужская куртка летняя)"
+    )
+
+
+class DealTermsBasePayload(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    steps: list[DealTermStep]
+
+
+class DealTermsPrivatePayload(DealTermsBasePayload):
+    schema_version: int
+
+
+class ListingBaseResponse(BaseModel, Generic[SearchQueriesT]):
     model_config = ConfigDict(from_attributes=True)
 
     title: str
     description: str
     marketplace_price: Decimal
     cashback_percent: Decimal
+    article_public: int
+    marketplace: Marketplace
+    available_count: int | None
+    search_queries: list[SearchQueriesT]
+    terms: DealTermsBasePayload
 
     @computed_field
     @property
@@ -79,8 +119,15 @@ class ListingBaseResponse(BaseModel):
     def total_price(self) -> Decimal:
         return self.marketplace_price - self.cashback_amount
 
-    article_public: int
-    article_mp: str
-    marketplace: Marketplace
 
-    available_quota: Decimal
+class ListingPrivateResponse(ListingBaseResponse[SearchQueriesPrivate]):
+    seller_id: UUID
+    status: ListingStatus
+    article_mp: str
+    total_quota: int | None
+    reserved_count: int
+    completed_count: int
+
+
+class ListingPublicResponse(ListingBaseResponse[SearchQueriesBase]):
+    pass

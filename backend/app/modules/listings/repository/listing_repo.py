@@ -1,8 +1,8 @@
-from typing import Any
 from uuid import UUID
 
-from sqlalchemy import func, select, update
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from backend.app.modules.listings.models.listings import Listing, ListingStatus
 
@@ -16,17 +16,9 @@ class ListingRepo:
         await self._session.flush()
         return listing
 
-    async def update(
-        self, seller_id: UUID, listing_id: UUID, data: dict[str, Any]
-    ) -> Listing | None:
-        stmt = (
-            update(Listing)
-            .where(Listing.id == listing_id, Listing.seller_id == seller_id)
-            .values(**data)
-            .returning(Listing)
-        )
-        result = await self._session.execute(stmt)
-        return result.scalar_one_or_none()
+    async def update(self, listing: Listing) -> Listing:
+        await self._session.refresh(listing)
+        return listing
 
     async def get_listings_by_seller(
         self,
@@ -56,8 +48,13 @@ class ListingRepo:
 
         return list(result.scalars().all()), total or 0
 
-    async def get_listing(self, listing_id: UUID) -> Listing | None:
-        stmt = select(Listing).where(Listing.id == listing_id)
+    async def get_listing_with_queries(self, listing_id: UUID) -> Listing | None:
+        stmt = (
+            select(Listing)
+            .options(selectinload(Listing.search_queries))
+            .where(Listing.id == listing_id)
+            .execution_options(populate_existing=True)
+        )
         result = await self._session.execute(stmt)
         return result.scalar_one_or_none()
 

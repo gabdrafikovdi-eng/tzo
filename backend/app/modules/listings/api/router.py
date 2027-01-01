@@ -6,10 +6,14 @@ from fastapi import APIRouter, Depends, Query, status
 from backend.app.modules.auth.api.dependencies import get_current_user
 from backend.app.modules.listings.api.dependencies import get_listing_service
 from backend.app.modules.listings.models.listings import ListingStatus
-from backend.app.modules.listings.schemas.request import ListingCreate, ListingUpdate
+from backend.app.modules.listings.schemas.request import (
+    ListingCreateRequest,
+    ListingUpdate,
+)
 from backend.app.modules.listings.schemas.response import (
     ListingDetail,
     ListingListResponse,
+    ListingPrivateResponse,
     ListingPublicDetail,
     ListingPublicListResponse,
 )
@@ -20,13 +24,13 @@ router = APIRouter(prefix="/listings", tags=["Listing"])
 
 
 @router.post(
-    path="", response_model=ListingDetail, status_code=status.HTTP_201_CREATED
+    path="", response_model=ListingPrivateResponse, status_code=status.HTTP_201_CREATED
 )
 async def create_listing(
-    data: ListingCreate,
+    data: ListingCreateRequest,
     _listing_service: Annotated[ListingService, Depends(get_listing_service)],
     current_user: Annotated[UserResponse, Depends(get_current_user)],
-) -> ListingDetail:
+) -> ListingPrivateResponse:
     return await _listing_service.create(user_id=current_user.id, data=data)
 
 

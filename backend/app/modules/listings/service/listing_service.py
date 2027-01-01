@@ -1,7 +1,6 @@
 from uuid import UUID
 
 from backend.app.modules.listings.exceptions import (
-    EmptyUpdateDataError,
     ListingAccessDeniedError,
     ListingNotFoundError,
 )
@@ -13,12 +12,12 @@ from backend.app.modules.listings.models.listings import (
 from backend.app.modules.listings.repository.listing_repo import ListingRepo
 from backend.app.modules.listings.schemas.request import (
     ListingCreateRequest,
-    ListingUpdate,
+    ListingUpdateRequest,
 )
 from backend.app.modules.listings.schemas.response import (
-    ListingDetail,
     ListingItem,
     ListingListResponse,
+    ListingPrivateResponse,
     ListingPublicDetail,
     ListingPublicItem,
     ListingPublicListResponse,
@@ -32,11 +31,7 @@ class ListingService:
         self._seller_service = seller_service
 
     async def create(self, user_id: UUID, data: ListingCreateRequest):
-        # seller = await self._seller_service.get_active_seller(user_id=user_id)
-        # created = await self._listing_repo.create(
-        #     listing=Listing(**data.model_dump(), seller_id=seller.id)
-        # )
-        # return ListingDetail.model_validate(created)
+
         seller = await self._seller_service.get_active_seller(user_id=user_id)
 
         listing_data = data.model_dump(
@@ -52,30 +47,33 @@ class ListingService:
         )
 
         created = await self._listing_repo.create(listing=listing)
+        return ListingPrivateResponse.model_validate(created)
 
-    async def update(self, user_id: UUID, listing_id: UUID, listing: ListingUpdate):
+    async def update(self, user_id: UUID, listing_id: UUID, data: ListingUpdateRequest):
         seller = await self._seller_service.get_active_seller(user_id=user_id)
 
-        listing_entity = await self._listing_repo.get_listing(listing_id=listing_id)
+        listing_entity = await self._listing_repo.get_listing_with_queries(
+            listing_id=listing_id
+        )
         if listing_entity is None:
             raise ListingNotFoundError()
         elif listing_entity.seller_id != seller.id:
             raise ListingAccessDeniedError()
 
-        update_data = listing.model_dump(exclude_unset=True)
+        update_data = data.model_dump(exclude_unset=True, exclude={"terms"})
+
         if not update_data:
-            raise EmptyUpdateDataError()
-
-        updated_listing = await self._listing_repo.update(
-            seller_id=seller.id,
-            listing_id=listing_id,
-            data=update_data,
-        )
-
-        if updated_listing is None:
             raise ListingNotFoundError()
 
-        return ListingDetail.model_validate(updated_listing)
+        for field, value in update_data.items():
+            setattr(listing_entity, field, value)
+
+        if data.terms is not None:
+            listing_entity.terms = data.terms.model_dump(mode="json")
+
+        updated_listing = await self._listing_repo.update(listing=listing_entity)
+
+        return ListingPrivateResponse.model_validate(updated_listing)
 
     async def get_listings_by_seller(
         self, user_id: UUID, limit: int, offset: int, status: ListingStatus | None
@@ -105,7 +103,9 @@ class ListingService:
         )
 
     async def get_listing_by_id(self, listing_id: UUID) -> ListingPublicDetail:
-        listing_entity = await self._listing_repo.get_listing(listing_id=listing_id)
+        listing_entity = await self._listing_repo.get_listing_with_queries(
+            listing_id=listing_id
+        )
         if listing_entity is None:
             raise ListingNotFoundError()
 
