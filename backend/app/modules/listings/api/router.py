@@ -8,10 +8,9 @@ from backend.app.modules.listings.api.dependencies import get_listing_service
 from backend.app.modules.listings.models.listings import ListingStatus
 from backend.app.modules.listings.schemas.request import (
     ListingCreateRequest,
-    ListingUpdate,
+    ListingUpdateRequest,
 )
 from backend.app.modules.listings.schemas.response import (
-    ListingDetail,
     ListingListResponse,
     ListingPrivateResponse,
     ListingPublicDetail,
@@ -35,16 +34,18 @@ async def create_listing(
 
 
 @router.patch(
-    path="/{listing_id}", response_model=ListingDetail, status_code=status.HTTP_200_OK
+    path="/{listing_id}",
+    response_model=ListingPrivateResponse,
+    status_code=status.HTTP_200_OK,
 )
 async def update_listing(
     listing_id: UUID,
-    update_data: ListingUpdate,
+    update_data: ListingUpdateRequest,
     _listing_service: Annotated[ListingService, Depends(get_listing_service)],
     current_user: Annotated[UserResponse, Depends(get_current_user)],
-) -> ListingDetail:
+) -> ListingPrivateResponse:
     return await _listing_service.update(
-        user_id=current_user.id, listing_id=listing_id, listing=update_data
+        user_id=current_user.id, listing_id=listing_id, data=update_data
     )
 
 
