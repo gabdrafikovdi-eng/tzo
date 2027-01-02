@@ -63,16 +63,11 @@ from backend.app.modules.listings.models.listings import ListingStatus, Marketpl
 #     offset: int
 
 
-class SearchQueriesBase(BaseModel):
+class SearchQueries(BaseModel):
     model_config = ConfigDict(from_attributes=True)
+    id: UUID
     query_text: str
-
-
-class SearchQueriesPrivate(SearchQueriesBase):
     is_active: bool
-
-
-SearchQueriesT = TypeVar("SearchQueriesT", bound=SearchQueriesBase)
 
 
 class DealTermStep(BaseModel):
@@ -96,7 +91,7 @@ class DealTermsPrivatePayload(DealTermsBasePayload):
     schema_version: int
 
 
-class ListingBaseResponse(BaseModel, Generic[SearchQueriesT]):
+class ListingBaseResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     title: str
@@ -106,7 +101,6 @@ class ListingBaseResponse(BaseModel, Generic[SearchQueriesT]):
     article_public: int
     marketplace: Marketplace
     available_count: int | None
-    search_queries: list[SearchQueriesT]
     terms: DealTermsBasePayload
 
     @computed_field
@@ -120,14 +114,40 @@ class ListingBaseResponse(BaseModel, Generic[SearchQueriesT]):
         return self.marketplace_price - self.cashback_amount
 
 
-class ListingPrivateResponse(ListingBaseResponse[SearchQueriesPrivate]):
+class ListingPrivateResponse(ListingBaseResponse):
     seller_id: UUID
     status: ListingStatus
     article_mp: str
     total_quota: int | None
     reserved_count: int
     completed_count: int
+    search_queries: list[SearchQueries]
 
 
-class ListingPublicResponse(ListingBaseResponse[SearchQueriesBase]):
+class ListingPublicResponse(ListingBaseResponse):
+    @computed_field
+    @property
+    def is_available(self) -> bool:
+        return self.available_count is None or self.available_count != 0
+
+
+ListingBaseT = TypeVar("ListingBaseT", bound=ListingBaseResponse)
+
+
+class ListingListBaseResponse(BaseModel, Generic[ListingBaseT]):
+    model_config = ConfigDict(
+        from_attributes=True,
+    )
+
+    items: list[ListingBaseT]
+    total: int
+    limit: int
+    offset: int
+
+
+class ListingListPrivateResponse(ListingListBaseResponse[ListingPrivateResponse]):
+    pass
+
+
+class ListingListPublicResponse(ListingListBaseResponse[ListingPublicResponse]):
     pass

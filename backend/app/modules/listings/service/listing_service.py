@@ -7,6 +7,7 @@ from backend.app.modules.listings.exceptions import (
 from backend.app.modules.listings.models.listings import (
     Listing,
     ListingStatus,
+    Marketplace,
     SearchQueries,
 )
 from backend.app.modules.listings.repository.listing_repo import ListingRepo
@@ -15,12 +16,10 @@ from backend.app.modules.listings.schemas.request import (
     ListingUpdateRequest,
 )
 from backend.app.modules.listings.schemas.response import (
-    ListingItem,
-    ListingListResponse,
+    ListingListPrivateResponse,
+    ListingListPublicResponse,
     ListingPrivateResponse,
-    ListingPublicDetail,
-    ListingPublicItem,
-    ListingPublicListResponse,
+    ListingPublicResponse,
 )
 from backend.app.modules.sellers.service.seller import SellerService
 
@@ -77,36 +76,62 @@ class ListingService:
 
     async def get_listings_by_seller(
         self, user_id: UUID, limit: int, offset: int, status: ListingStatus | None
-    ) -> ListingListResponse:
+    ) -> ListingListPrivateResponse:
         seller = await self._seller_service.get_seller(user_id=user_id)
 
         listings, total = await self._listing_repo.get_listings_by_seller(
             seller_id=seller.id, limit=limit, offset=offset, status=status
         )
-
-        return ListingListResponse(
-            items=[ListingItem.model_validate(x) for x in listings],
+        return ListingListPrivateResponse(
+            items=[ListingPrivateResponse.model_validate(x) for x in listings],
             total=total,
             limit=limit,
             offset=offset,
         )
 
-    async def get_listings(self, status: ListingStatus, limit: int, offset: int):
+    async def get_listings(
+        self,
+        status: ListingStatus,
+        limit: int,
+        offset: int,
+        marketplace: list[Marketplace] | None = None,
+    ):
+
         listings, total = await self._listing_repo.get_listings(
-            offset=offset, limit=limit, status=status
-        )
-        return ListingPublicListResponse(
-            items=[ListingPublicItem.model_validate(x) for x in listings],
-            total=total,
-            limit=limit,
             offset=offset,
+            limit=limit,
+            status=status,
+            marketplace=marketplace,
+        )
+        return ListingListPublicResponse(
+            items=[ListingPublicResponse.model_validate(x) for x in listings],
+            total=total,
+            offset=offset,
+            limit=limit,
         )
 
-    async def get_listing_by_id(self, listing_id: UUID) -> ListingPublicDetail:
-        listing_entity = await self._listing_repo.get_listing_with_queries(
+    async def get_listing_private(
+        self, user_id: UUID, listing_id: UUID
+    ) -> ListingPrivateResponse:
+        seller = await self._seller_service.get_active_seller(user_id=user_id)
+
+        listing = await self._listing_repo.get_listing_with_queries(
             listing_id=listing_id
         )
-        if listing_entity is None:
+        if listing is None:
+            raise ListingNotFoundError()
+        if listing.seller_id != seller.id:
+            raise ListingAccessDeniedError()
+
+        return ListingPrivateResponse.model_validate(listing)
+
+    async def get_listing_public(self, listing_id: UUID) -> ListingPublicResponse:
+        listing = await self._listing_repo.get_listing(listing_id=listing_id)
+
+        if listing is None:
             raise ListingNotFoundError()
 
-        return ListingPublicDetail.model_validate(listing_entity)
+        if listing.status in [ListingStatus.ARCHIVED, ListingStatus.DRAFT]:
+            raise ListingNotFoundError()
+
+        return ListingPublicResponse.model_validate(listing)
